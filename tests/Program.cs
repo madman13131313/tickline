@@ -31,3 +31,17 @@ var samePrice = Replay.TryQuote(13, 101.25m);
 Check(samePrice.Accepted && samePrice.After.Sequence == 13 && samePrice.Basket == 262.50m,
     "The sequence can advance without changing the basket");
 Check(Replay.Run().SequenceEqual(replay), "Trials leave the fixed replay unchanged");
+
+var simulation = new Simulation();
+var start = simulation.Snapshot();
+var last = start.Frames[^1];
+var next = simulation.Advance(last.Time + 1);
+var updated = simulation.Snapshot();
+Check(start.Frames.Length == 901 && updated.Frames.Length == 901 && updated.Frames[0] == start.Frames[1],
+    "The simulation maintains a bounded history");
+Check(updated.Frames[^1] == next && start.Frames[^1] == last && next.Quotes.Length == 6
+    && next.Quotes.Zip(last.Quotes).All(pair => pair.First.Symbol == pair.Second.Symbol
+        && pair.First.Sequence == pair.Second.Sequence + 1),
+    "Each tick advances all six symbols without changing an earlier snapshot");
+Check(next.Basket == 2 * next.Quotes[0].Price + 3 * next.Quotes[1].Price,
+    "The simulated basket uses current AXN and VLT prices");

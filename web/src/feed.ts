@@ -1,6 +1,8 @@
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
 import { useEffect, useState } from 'react'
 
+import { browserDemo, startDemo } from './demo'
+
 export type Quote = { symbol: string; sequence: number; price: number }
 export type Frame = { time: number; quotes: Quote[]; basket: number }
 export type History = {
@@ -19,8 +21,26 @@ export function useMarket() {
   const [data, setData] = useState<History>()
   const [status, setStatus] = useState('Connecting')
   useEffect(() => {
-    const hub = new HubConnectionBuilder().withUrl('/market').build()
     let disposed = false
+    if (browserDemo) {
+      let timer: number
+      startDemo()
+        .then(({ history, tick }) => {
+          if (disposed) return
+          setData(history)
+          setStatus('Live')
+          timer = window.setInterval(() => {
+            const frame = tick()
+            setData((old) => old && append(old, frame))
+          }, 1000)
+        })
+        .catch(() => setStatus('Unavailable'))
+      return () => {
+        disposed = true
+        clearInterval(timer)
+      }
+    }
+    const hub = new HubConnectionBuilder().withUrl('/market').build()
     let retry: number
     let stale: number
     let pending: Frame[] | null = []

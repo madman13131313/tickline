@@ -13,6 +13,7 @@ import {
 import { useMarket, type History } from './feed'
 import { Chart, Spark, money, clock, delta, color, signed } from './Chart'
 import { Lab } from './ReplayLab'
+import { browserDemo } from './demo'
 import './style.css'
 
 function Desk({ data, status }: { data: History; status: string }) {
@@ -173,7 +174,21 @@ function Desk({ data, status }: { data: History; status: string }) {
         </section>
       </div>
       <footer>
-        Fictional instruments · Prices in USD · Changes from simulation reference
+        {browserDemo ? (
+          <div>
+            Simulated prices in USD · C# WebAssembly ·{' '}
+            <a
+              className="positive"
+              href="https://github.com/madman13131313/tickline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              View source ↗
+            </a>
+          </div>
+        ) : (
+          'Fictional instruments · Prices in USD · Changes from simulation reference'
+        )}
         <span>{frozen ? 'Display paused' : status + ' · 1 sec interval'}</span>
       </footer>
     </main>
@@ -217,7 +232,20 @@ function App() {
       ) : data ? (
         <Desk data={data} status={status} />
       ) : (
-        <main>{status} to the simulation…</main>
+        <main role="status">
+          {status === 'Unavailable' ? (
+            <>
+              Could not start the simulation.{' '}
+              <button className="positive" onClick={() => location.reload()}>
+                Retry
+              </button>
+            </>
+          ) : browserDemo ? (
+            'Loading the C# market simulation…'
+          ) : (
+            status + ' to the simulation…'
+          )}
+        </main>
       )}
     </>
   )

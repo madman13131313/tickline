@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WasmEnableWebcil>true</WasmEnableWebcil>
+    <WasmEnableTimeZoneSupport>false</WasmEnableTimeZoneSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../server/QuoteBook.cs" />
+    <Compile Include="../server/Replay.cs" />
+    <Compile Include="../server/Simulation.cs" />
+  </ItemGroup>
+</Project>

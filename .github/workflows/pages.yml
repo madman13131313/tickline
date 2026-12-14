@@ -1,0 +1,54 @@
+name: Publish demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tickline-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Check the C# engine and build both frontends
+        run: |
+          dotnet new globaljson --sdk-version 8.0.100 --roll-forward latestFeature
+          dotnet run --project tests -c Release
+          npm --prefix web ci
+          npm --prefix web run build
+          npm --prefix web run build:demo
+      - name: Stage public runtime files
+        run: |
+          mkdir -p _site/_framework
+          cp -R demo/bin/site/wwwroot/{index.html,assets} _site/
+          cp demo/bin/site/wwwroot/_framework/*.{js,json,wasm} _site/_framework/
+          test -f _site/_framework/Tickline.Demo.wasm
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

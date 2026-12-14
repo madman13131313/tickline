@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, ArrowLeft, RotateCcw, Check, X, Play } from 'lucide-react'
 import type { Step } from './feed'
+import { browserDemo, demoSteps, demoTrial } from './demo'
 import { money } from './Chart'
 
 function readResponse(response: Response) {
@@ -74,14 +75,17 @@ function Trial({ start }: { start: Step }) {
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const query = new URLSearchParams({
-      sequence: String(Number(form.get('sequence'))),
-      price: String(Number(form.get('price'))),
-    })
+    const sequence = Number(form.get('sequence'))
+    const price = Number(form.get('price'))
     setPending(true)
     setError(false)
     try {
-      setResult(await readResponse(await fetch('/api/replay/try?' + query)))
+      if (browserDemo) {
+        setResult(await demoTrial(sequence, price))
+      } else {
+        const query = new URLSearchParams({ sequence: String(sequence), price: String(price) })
+        setResult(await readResponse(await fetch('/api/replay/try?' + query)))
+      }
     } catch {
       setError(true)
     } finally {
@@ -146,10 +150,8 @@ export function Lab() {
   const [i, go] = useState(0)
   const [trial, setTrial] = useState(false)
   useEffect(() => {
-    fetch('/api/replay')
-      .then(readResponse)
-      .then(setSteps)
-      .catch(() => fail(true))
+    const steps = browserDemo ? demoSteps() : fetch('/api/replay').then(readResponse)
+    steps.then(setSteps).catch(() => fail(true))
   }, [])
   if (!steps)
     return <main>{failed ? 'Replay unavailable. Refresh to retry.' : 'Loading replay…'}</main>
