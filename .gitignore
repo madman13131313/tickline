@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+server/wwwroot/
+node_modules/
+.env
+.env.*
+*.user
+.vs/
+.idea/
+.DS_Store
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+*.pfx
+private/
